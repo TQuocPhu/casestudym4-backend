@@ -72,7 +72,7 @@ public class CustomUserServiceImpl implements UserDetailsService {
 //                return buildUserDetails(user.getEmail(), user.getPassword(), user.getRole());
 //            }
 //        }
-        throw new UsernameNotFoundException("User not found with email: " + username);
+        throw new UsernameNotFoundException("User or seller not found with email: " + username);
     }
 
     private UserDetails buildUserDetails(String email, String password, USER_ROLE role) {

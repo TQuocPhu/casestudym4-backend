@@ -17,6 +17,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -82,11 +83,11 @@ public class ProductServiceImpl implements ProductService {
         if(mrpPrice <= 0) {
             throw new IllegalArgumentException("MrpPrice must be greater than 0");
         }
-        double discount = mrpPrice - sellingPrice;
-        double discountPercentage = Math.round(discount * 100.0) / 100.0;
+//        double discount = mrpPrice - sellingPrice;
+//        double discountPercentage = Math.round(discount * 100.0) / 100.0;
 //
 //        return (int) discountPercentage;
-//        double discount = ((double)(mrpPrice - sellingPrice) / mrpPrice) * 100;
+        double discount = ((double)(mrpPrice - sellingPrice) / mrpPrice) * 100;
         return (int) Math.round(discount);
     }
 
@@ -113,7 +114,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> searchProduct(String query) {
+    public List<Product> searchProduct(@Param("query") String query) {
         return productRepository.searchProduct(query);
     }
 
@@ -132,14 +133,30 @@ public class ProductServiceImpl implements ProductService {
         Specification<Product> specification = (root, query, criteriaBuilder)->{
             List<Predicate> predicates = new ArrayList<>();
 
-            if(category != null){
-                Join<Product, Category> categoryJoin = root.join("category", JoinType.INNER);
-                predicates.add(criteriaBuilder.equal(categoryJoin.get("categoryId"),  category));
+//            if(category != null){
+//                Join<Product, Category> categoryJoin = root.join("category", JoinType.INNER);
+//                predicates.add(criteriaBuilder.equal(categoryJoin.get("categoryId"),  category));
+//            }
+            if (category != null && !category.isBlank()) {
+                Join<Product, Category> categoryJoin = root.join("category");
+                predicates.add(
+                        criteriaBuilder.equal(
+                                criteriaBuilder.lower(categoryJoin.get("categoryId")),
+                                category.trim().toLowerCase()
+                        )
+                );
             }
 
             if(colors != null && !colors.isEmpty()){
 //                System.out.println("colors: " + colors);
-                predicates.add(criteriaBuilder.like(root.get("color"), "%" + colors + "%"));
+//                predicates.add(criteriaBuilder.like(root.get("color"), "%" + colors + "%"));
+                predicates.add(
+                        criteriaBuilder.like(
+                                criteriaBuilder.lower(root.get("color")),
+                                "%" + colors.toLowerCase() + "%"
+                        )
+                );
+
             }
 
             if(sizes != null && !sizes.isEmpty()){

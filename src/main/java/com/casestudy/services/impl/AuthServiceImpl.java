@@ -64,7 +64,8 @@ public class AuthServiceImpl implements AuthService {
             createUser.setFullName(request.getFullName());
             createUser.setRole(USER_ROLE.ROLE_CUSTOMER);
             createUser.setMobile("9999999999");
-            createUser.setPassword(passwordEncoder.encode(request.getPassword()));
+//            createUser.setPassword(passwordEncoder.encode(request.getPassword()));
+            createUser.setPassword(passwordEncoder.encode(request.getOtp()));
             userRepository.save(createUser);
 
             Cart cart = new Cart();
