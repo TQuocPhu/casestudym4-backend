@@ -22,4 +22,16 @@ public class UserController {
 
         return ResponseEntity.ok(user);
     }
+
+    @PatchMapping("/users/addresses")
+    public ResponseEntity<User> updateUserAddressHandler(
+            @RequestHeader("Authorization") String jwt,
+            @RequestBody com.casestudy.modals.Address address) throws Exception {
+
+        User user = userService.findUserByJwtToken(jwt);
+        // Giả sử trong UserService bạn có hàm addAddress
+        User updatedUser = userService.addAddress(user, address);
+
+        return ResponseEntity.ok(updatedUser);
+    }
 }

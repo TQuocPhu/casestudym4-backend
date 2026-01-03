@@ -1,5 +1,6 @@
 package com.casestudy.controllers;
 
+import com.casestudy.domain.OrderStatus;
 import com.casestudy.domain.PaymentMethod;
 import com.casestudy.modals.*;
 import com.casestudy.repository.AddressRepository;
@@ -63,6 +64,17 @@ public class OrderController {
         }
 
         throw new IllegalArgumentException("Unsupported payment method");
+    }
+
+    @PutMapping("/{orderId}/status")
+    public ResponseEntity<Order> updateOrderStatusHandler(
+            @PathVariable Long orderId,
+            @RequestParam OrderStatus orderStatus,
+            @RequestHeader("Authorization") String jwt) throws Exception {
+
+        // Chỉ admin hoặc seller mới được quyền này (nên bổ sung logic check quyền)
+        Order order = orderService.updateOrderStatus(orderId, orderStatus);
+        return ResponseEntity.ok(order);
     }
 
     @GetMapping("/user")

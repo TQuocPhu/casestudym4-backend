@@ -1,6 +1,7 @@
 package com.casestudy.services.impl;
 
 import com.casestudy.config.JwtProvider;
+import com.casestudy.modals.Address;
 import com.casestudy.modals.User;
 import com.casestudy.repository.UserRepository;
 import com.casestudy.services.UserService;
@@ -31,5 +32,11 @@ public class UserServiceImpl implements UserService {
             throw new Exception("User not found with email: " + email);
         }
         return user;
+    }
+
+    @Override
+    public User addAddress(User user, Address address) {
+        user.getAddresses().add(address);
+        return userRepository.save(user);
     }
 }
